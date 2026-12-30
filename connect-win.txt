@@ -1,0 +1,37 @@
+# Помощник студии «Диспетчер Вэл» для Windows.
+# Связывает студию в твоём браузере с Claude, Codex и Gemini, которые уже стоят на этом компьютере.
+#
+# Кладёт один файл в %LOCALAPPDATA%\VelStudio, добавляет ярлык в «Автозагрузку» и запускает помощника.
+# Прав администратора не просит. Что помощник умеет, написано в первых строках файла helper.mjs рядом с ним
+# Убрать всё: кнопка «Отключить» у этого компьютера на сайте.
+& {
+  $ErrorActionPreference = 'Stop'
+  $ProgressPreference = 'SilentlyContinue'
+  $dir = if ($env:VEL_HELPER_DIR) { $env:VEL_HELPER_DIR } else { Join-Path $env:LOCALAPPDATA 'VelStudio' }
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    New-Item -ItemType Directory -Force $dir | Out-Null
+
+    # Подойдёт свой Node.js от 22-й версии. Нет такого - берём один файл с nodejs.org и сверяем отпечаток.
+    $node = (Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    if ($node -and [int](& $node -p 'parseInt(process.versions.node)') -lt 22) { $node = $null }
+    if (-not $node) {
+      $ver = 'v24.24.0'
+      $part = 'win-x64'; $sum = '48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e'
+      if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $part = 'win-arm64'; $sum = 'd195496fd982b3eb399836039a4e94a110c887aa500d33ac3e4c0a4f347de096' }
+      $node = Join-Path $dir "node\$ver\node.exe"
+      if (-not (Test-Path $node)) {
+        Write-Host 'Скачиваю Node.js, около 90 МБ. Подожди минуту...'
+        New-Item -ItemType Directory -Force (Split-Path $node) | Out-Null
+        Invoke-WebRequest -UseBasicParsing "https://nodejs.org/dist/$ver/$part/node.exe" -OutFile "$node.new"
+        if ((Get-FileHash "$node.new").Hash -ne $sum) { Remove-Item "$node.new"; throw 'Node.js скачался с ошибкой. Запусти команду ещё раз.' }
+        Move-Item -Force "$node.new" $node
+      }
+    }
+    $me = Join-Path $dir 'helper.mjs'
+    Invoke-WebRequest -UseBasicParsing "$at/helper.mjs" -OutFile $me
+    & $node $me open $site $key
+  } catch {
+    Write-Host "Не получилось: $($_.Exception.Message)" -ForegroundColor Red
+  }
+}

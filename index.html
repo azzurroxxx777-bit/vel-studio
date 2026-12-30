@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:47215 http://127.0.0.1:47216 http://127.0.0.1:47217 https://openrouter.ai https://api.elevenlabs.io https://i.ytimg.com https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f13">
+<meta name="robots" content="noindex, nofollow">
+<title>Диспетчер Вэл Видео Студия</title>
+<meta name="description" content="Ролики и посты «Диспетчера Вэла» по плану. Сценарий пишет твоя нейросеть, ролик собирает твой компьютер.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="styles.css?v=429c69ae28">
+<script type="module" src="app.js?v=429c69ae28"></script>
+</head>
+<body class="out">
+<header class="top">
+  <a class="brand" href="#/"><img src="logo.png" alt="" width="28" height="28"><b>Диспетчер Вэл <span>Видео Студия</span></b></a>
+  <nav aria-label="Разделы">
+    <a href="#/" data-nav="plan">План</a>
+    <a href="#/rubrics" data-nav="rubrics">Рубрики</a>
+    <a href="#/tools" data-nav="tools">Инструменты</a>
+    <a href="#/people" data-nav="people" hidden>Люди</a>
+  </nav>
+  <a class="queue" id="queue" href="#/tools" hidden></a>
+  <a class="who" id="who" href="#/me" data-nav="me"></a>
+</header>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
